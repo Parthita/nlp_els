@@ -1,20 +1,20 @@
 import { useState } from 'react';
-import { Terminal } from 'lucide-react';
+import { Terminal, ArrowLeft } from 'lucide-react';
 import { useStore } from '../store/useStore';
 
-export default function ConnectForm() {
+export default function ConnectForm({ onBack }) {
   const [url, setUrl] = useState('http://localhost:9200');
   const [authType, setAuthType] = useState('basic');
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [apiKey, setApiKey] = useState('');
   const [token, setToken] = useState('');
-  
+
   const { connect, isLoading, error } = useStore();
-  
+
   const handleSubmit = async (e) => {
     e.preventDefault();
-    
+
     let credentials = {};
     if (authType === 'basic') {
       credentials = { username, password };
@@ -23,22 +23,30 @@ export default function ConnectForm() {
     } else if (authType === 'token') {
       credentials = { token };
     }
-    
+
     await connect(url, authType, credentials);
   };
-  
+
   return (
     <div className="min-h-screen bg-terminal-bg flex items-center justify-center p-4">
       <div className="w-full max-w-2xl">
         {/* Header */}
         <div className="flex items-center gap-3 mb-8">
+          {onBack && (
+            <button
+              onClick={onBack}
+              className="text-terminal-dim hover:text-terminal-accent2 transition-colors"
+            >
+              <ArrowLeft size={24} />
+            </button>
+          )}
           <Terminal className="text-terminal-accent2" size={32} />
           <div>
-            <h1 className="text-2xl font-mono font-bold text-terminal-text">SIEM Terminal</h1>
-            <p className="text-terminal-dim text-sm font-mono">Natural Language Query Interface</p>
+            <h1 className="text-2xl font-mono font-bold text-terminal-text">Connect to SIEM</h1>
+            <p className="text-terminal-dim text-sm font-mono">Establish secure connection</p>
           </div>
         </div>
-        
+
         {/* Connection Form */}
         <div className="border border-terminal-dim p-6 bg-terminal-bg">
           <div className="mb-4">
@@ -49,7 +57,7 @@ export default function ConnectForm() {
               Establishing secure connection to SIEM...
             </div>
           </div>
-          
+
           <form onSubmit={handleSubmit} className="space-y-4">
             {/* SIEM URL */}
             <div>
@@ -65,7 +73,7 @@ export default function ConnectForm() {
                 required
               />
             </div>
-            
+
             {/* Auth Type */}
             <div>
               <label className="block text-terminal-text font-mono text-sm mb-2">
@@ -81,7 +89,7 @@ export default function ConnectForm() {
                 <option value="token">Bearer Token</option>
               </select>
             </div>
-            
+
             {/* Credentials */}
             {authType === 'basic' && (
               <>
@@ -111,7 +119,7 @@ export default function ConnectForm() {
                 </div>
               </>
             )}
-            
+
             {authType === 'api_key' && (
               <div>
                 <label className="block text-terminal-text font-mono text-sm mb-2">
@@ -126,7 +134,7 @@ export default function ConnectForm() {
                 />
               </div>
             )}
-            
+
             {authType === 'token' && (
               <div>
                 <label className="block text-terminal-text font-mono text-sm mb-2">
@@ -141,14 +149,14 @@ export default function ConnectForm() {
                 />
               </div>
             )}
-            
+
             {/* Error Display */}
             {error && (
               <div className="text-terminal-accent1 font-mono text-sm border border-terminal-accent1 p-3">
                 [ERROR] {error}
               </div>
             )}
-            
+
             {/* Submit */}
             <button
               type="submit"
@@ -158,7 +166,7 @@ export default function ConnectForm() {
               {isLoading ? '[CONNECTING...]' : '[CONNECT]'}
             </button>
           </form>
-          
+
           {/* Footer */}
           <div className="mt-6 pt-4 border-t border-terminal-dim">
             <p className="text-terminal-dim font-mono text-xs">
